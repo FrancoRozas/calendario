@@ -1,10 +1,10 @@
-const STORAGE_KEY = 'calendario-2x2-config';
 const monthTitle = document.querySelector('#month-title');
 const daysContainer = document.querySelector('#calendar-days');
 const searchForm = document.querySelector('#search-form');
 const searchDateInput = document.querySelector('#search-date');
 
 const today = new Date();
+const cycleAnchor = new Date(2026, 11, 1);
 let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
 function dateToInputValue(date) {
@@ -14,20 +14,6 @@ function dateToInputValue(date) {
   return `${year}-${month}-${day}`;
 }
 
-function loadConfig() {
-  try {
-    const savedConfig = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (savedConfig?.anchorDate && ['libre', 'turno'].includes(savedConfig.anchorType)) {
-      return savedConfig;
-    }
-  } catch (error) {
-    // Si el almacenamiento no está disponible, se usan los valores iniciales.
-  }
-
-  return { anchorDate: dateToInputValue(today), anchorType: 'libre' };
-}
-
-let config = loadConfig();
 let selectedDateValue = null;
 searchDateInput.value = dateToInputValue(today);
 
@@ -43,11 +29,9 @@ function dayDifference(firstDate, secondDate) {
 }
 
 function getDayType(date) {
-  const daysFromAnchor = dayDifference(date, parseLocalDate(config.anchorDate));
+  const daysFromAnchor = dayDifference(date, cycleAnchor);
   const cyclePosition = ((daysFromAnchor % 4) + 4) % 4;
-  const anchorIsWork = config.anchorType === 'turno';
-  const isWorkDay = anchorIsWork ? cyclePosition < 2 : cyclePosition >= 2;
-  return isWorkDay ? 'turno' : 'libre';
+  return cyclePosition < 2 ? 'libre' : 'turno';
 }
 
 function renderCalendar() {
